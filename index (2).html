@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XDS GaG-2 Stealer Generator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* ════════════════════════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0d0d0d;
+  color: #cccccc;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ════════════════════════════════════════════════════════════
+   CUSTOM SCROLLBAR — thin, purple, rounded
+════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(180,180,180,.35); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(180,180,180,.6); }
+* { scrollbar-width: thin; scrollbar-color: rgba(180,180,180,.4) transparent; }
+
+/* ════════════════════════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════════════════════════ */
+:root {
+  --bg:           #0d0d0d;
+  --glass-bg:     rgba(200,200,200,.035);
+  --glass-border: rgba(180,180,180,.22);
+  --glass-shadow: 0 8px 32px rgba(160,160,160,.14);
+  --grad-btn:     linear-gradient(135deg, #666666 0%, #444444 50%, #666666 100%);
+  --grad-text:    linear-gradient(120deg, #999999 0%, #aaaaaa 40%, #888888 70%, #666666 100%);
+  --violet:       #999999;
+  --fuchsia:      #555555;
+}
+
+/* ════════════════════════════════════════════════════════════
+   FLOATING BACKGROUND ORBS
+════════════════════════════════════════════════════════════ */
+.orb-field { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.orb { position: absolute; border-radius: 50%; filter: blur(110px); }
+.orb-1 { width: 560px; height: 560px; top: -200px; left: -180px; background: radial-gradient(circle, rgba(100,100,100,.32) 0%, transparent 72%); animation: floatA 22s ease-in-out infinite; }
+.orb-2 { width: 480px; height: 480px; bottom: -220px; right: -160px; background: radial-gradient(circle, rgba(120,120,120,.26) 0%, transparent 72%); animation: floatB 26s ease-in-out infinite; }
+.orb-3 { width: 360px; height: 360px; top: 38%; left: 52%; background: radial-gradient(circle, rgba(140,140,140,.22) 0%, transparent 72%); animation: floatC 19s ease-in-out infinite; }
+
+@keyframes floatA {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%     { transform: translate(50px,40px) scale(1.08); }
+  66%     { transform: translate(-30px,70px) scale(.95); }
+}
+@keyframes floatB {
+  0%,100% { transform: translate(0,0) scale(1); }
+  40%     { transform: translate(-60px,-30px) scale(1.06); }
+  70%     { transform: translate(20px,-60px) scale(.96); }
+}
+@keyframes floatC {
+  0%,100% { transform: translate(-50%,-50%) scale(1); }
+  50%     { transform: translate(-46%,-56%) scale(1.12); }
+}
+
+/* ════════════════════════════════════════════════════════════
+   GLASSMORPHISM
+════════════════════════════════════════════════════════════ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-card {
+  background: rgba(200,200,200,.032);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(180,180,180,.18);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(200,200,200,.04);
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.glass-card:hover {
+  border-color: rgba(180,180,180,.34);
+  box-shadow: 0 12px 40px rgba(160,160,160,.22), inset 0 1px 0 rgba(200,200,200,.05);
+  transform: translateY(-2px);
+}
+
+/* ════════════════════════════════════════════════════════════
+   TYPOGRAPHY HELPERS
+════════════════════════════════════════════════════════════ */
+.grad-text {
+  background: var(--grad-text);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 3s ease infinite;
+}
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.eyebrow {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #cccccc;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.font-mono-ui { font-family: "JetBrains Mono","Fira Code","SFMono-Regular",Consolas,monospace; }
+
+/* ════════════════════════════════════════════════════════════
+   GRADIENT BUTTON — shimmer on hover
+════════════════════════════════════════════════════════════ */
+.btn-primary {
+  background: var(--grad-btn);
+  background-size: 220% 220%;
+  background-position: 0% 50%;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-position .6s ease, box-shadow .25s ease, transform .2s ease, opacity .2s ease;
+  box-shadow: 0 4px 22px rgba(150,150,150,.3);
+}
+.btn-primary:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: 0 8px 30px rgba(150,150,150,.48);
+  transform: translateY(-2px);
+}
+.btn-primary:active:not(:disabled) { transform: translateY(0); }
+.btn-primary:disabled { opacity: .38; cursor: not-allowed; box-shadow: none; }
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  left: -120%;
+  width: 60%;
+  background: linear-gradient(100deg, transparent, rgba(200,200,200,.22), transparent);
+  transform: skewX(-20deg);
+  transition: left .55s ease;
+  z-index: -1;
+}
+.btn-primary:hover:not(:disabled)::before { left: 130%; }
+
+.btn-ghost {
+  background: rgba(180,180,180,.08);
+  border: 1px solid rgba(180,180,180,.3);
+  color: #cccccc;
+  transition: all .22s ease;
+}
+.btn-ghost:hover {
+  background: rgba(180,180,180,.16);
+  border-color: rgba(180,180,180,.5);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(160,160,160,.22);
+}
+
+/* ════════════════════════════════════════════════════════════
+   INPUTS — glow focus
+════════════════════════════════════════════════════════════ */
+.glass-input {
+  background: rgba(200,200,200,.05);
+  border: 1px solid rgba(180,180,180,.2);
+  color: #dddddd;
+  outline: none;
+  transition: border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.glass-input::placeholder { color: rgba(160,160,160,.4); }
+.glass-input:focus {
+  border-color: rgba(180,180,180,.55);
+  background: rgba(180,180,180,.07);
+  box-shadow: 0 0 0 4px rgba(180,180,180,.12), 0 0 24px rgba(180,180,180,.1);
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOGGLE SWITCH — gradient active state
+════════════════════════════════════════════════════════════ */
+.tgl-wrap {
+  display: inline-flex;
+  background: rgba(0,0,0,.32);
+  border: 1px solid rgba(180,180,180,.2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.tgl-opt {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: rgba(160,160,160,.6);
+  transition: color .2s ease, background .2s ease, box-shadow .2s ease;
+  user-select: none;
+  line-height: 1.4;
+}
+.tgl-opt:hover:not(.on) { color: rgba(200,200,200,.85); }
+.tgl-opt.on {
+  background: var(--grad-btn);
+  background-size: 160% 160%;
+  color: #fff;
+  box-shadow: 0 2px 14px rgba(150,150,150,.45);
+}
+
+/* ════════════════════════════════════════════════════════════
+   PULSING DOT (badge)
+════════════════════════════════════════════════════════════ */
+.pulse-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #aaaaaa; flex-shrink: 0; }
+.pulse-dot::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: 50%;
+  background: rgba(180,180,180,.55);
+  animation: pulseRing 1.8s cubic-bezier(.4,0,.3,1) infinite;
+}
+@keyframes pulseRing {
+  0%   { transform: scale(.6); opacity: .9; }
+  70%  { transform: scale(2.3); opacity: 0; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   TABS — animated underline indicator
+════════════════════════════════════════════════════════════ */
+.tab-btn {
+  position: relative;
+  padding: 14px 20px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: rgba(160,160,160,.55);
+  cursor: pointer;
+  border: none;
+  background: none;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.tab-btn:hover { color: rgba(200,200,200,.85); }
+.tab-btn.on { color: #fff; }
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 2.5px;
+  background: linear-gradient(90deg, #666666, #555555);
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 0 10px rgba(120,120,120,.6);
+  transition: width .25s cubic-bezier(.4,0,.2,1);
+}
+.tab-btn.on::after { width: 70%; }
+.tab-dot {
+  position: absolute;
+  top: 9px; right: 7px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+
+/* ════════════════════════════════════════════════════════════
+   ITEM CARDS
+════════════════════════════════════════════════════════════ */
+.items-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: start;
+}
+@media (min-width: 540px)  { .items-grid { grid-template-columns: repeat(2,1fr); } }
+@media (min-width: 768px)  { .items-grid { grid-template-columns: repeat(3,1fr); } }
+@media (min-width: 1024px) { .items-grid { grid-template-columns: repeat(4,1fr); } }
+@media (min-width: 1280px) { .items-grid { grid-template-columns: repeat(5,1fr); } }
+@media (min-width: 1536px) { .items-grid { grid-template-columns: repeat(6,1fr); } }
+
+.item-card {
+  background: rgba(200,200,200,.028);
+  border: 1px solid rgba(180,180,180,.14);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease;
+}
+.item-card:hover {
+  border-color: rgba(180,180,180,.32);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(160,160,160,.22);
+}
+.item-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  overflow: hidden;
+  max-height: 140px;
+}
+.item-thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+/* notice badge — gold glow, right of item name */
+.notice-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  background: linear-gradient(135deg, rgba(200,200,200,.2), rgba(180,180,180,.12));
+  border: 1px solid rgba(200,200,200,.45);
+  color: #cccccc;
+  text-shadow: 0 0 8px rgba(200,200,200,.7), 0 0 2px rgba(200,200,200,.5);
+  white-space: nowrap;
+}
+
+/* rarity pill */
+.rarity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: .66rem;
+  font-weight: 700;
+  border: 1px solid;
+  width: fit-content;
+}
+.r-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.rar-super     { color: #bbbbbb; background: rgba(180,180,180,.12);  border-color: rgba(180,180,180,.4); }
+.rar-mythic    { color: #999999; background: rgba(244,114,182,.12); border-color: rgba(244,114,182,.4); }
+.rar-legendary { color: #cccccc; background: rgba(251,191,36,.12);  border-color: rgba(251,191,36,.4); }
+.rar-epic      { color: #aaaaaa; background: rgba(180,180,180,.12); border-color: rgba(180,180,180,.4); }
+.rar-rare      { color: #aaaaaa; background: rgba(96,165,250,.12);  border-color: rgba(96,165,250,.4); }
+.rar-uncommon  { color: #999999; background: rgba(74,222,128,.12);  border-color: rgba(74,222,128,.4); }
+.rar-common    { color: #777777; background: rgba(160,160,160,.12); border-color: rgba(160,160,160,.4); }
+
+/* gift/ping action buttons */
+.iab {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: 9px;
+  font-size: .68rem;
+  font-weight: 700;
+  border: 1px solid rgba(140,140,140,.28);
+  color: rgba(160,160,160,.5);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease, transform .15s ease;
+}
+.iab:hover { border-color: rgba(180,180,180,.45); color: #cccccc; transform: translateY(-1px); }
+.iab:active { transform: scale(.94); }
+.iab.gift-on {
+  background: rgba(180,180,180,.14);
+  border-color: rgba(180,180,180,.5);
+  color: #aaaaaa;
+}
+.iab.ping-on {
+  background: rgba(180,180,180,.14);
+  border-color: rgba(180,180,180,.5);
+  color: #bbbbbb;
+}
+
+/* ════════════════════════════════════════════════════════════
+   CODE BLOCK
+════════════════════════════════════════════════════════════ */
+.code-block {
+  background: rgba(0,0,0,.58);
+  border: 1px solid rgba(180,180,180,.16);
+  border-radius: 14px;
+  padding: 20px 22px;
+  font-family: "JetBrains Mono","Fira Code","SFMono-Regular",Consolas,monospace;
+  font-size: .78rem;
+  line-height: 1.75;
+  color: #999999;
+  max-height: 480px;
+  overflow: auto;
+  white-space: pre;
+}
+
+/* ════════════════════════════════════════════════════════════
+   SPINNER
+════════════════════════════════════════════════════════════ */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .7s linear infinite; }
+
+/* ════════════════════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+════════════════════════════════════════════════════════════ */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
+@keyframes popIn    { from { opacity:0; transform:scale(.92); }      to { opacity:1; transform:scale(1); } }
+@keyframes slideDown{ from { opacity:0; transform:translateY(-10px);} to { opacity:1; transform:translateY(0); } }
+@keyframes toastIn  { from { opacity:0; transform:translateX(115%); } to { opacity:1; transform:translateX(0); } }
+@keyframes toastOut { from { opacity:1; transform:translateX(0); }    to { opacity:0; transform:translateX(115%); } }
+
+.anim-fadeup    { animation: fadeUp .5s ease both; }
+.anim-popin     { animation: popIn .35s cubic-bezier(.34,1.56,.64,1) both; }
+.anim-slidedown { animation: slideDown .2s ease both; }
+.toast-in  { animation: toastIn  .3s cubic-bezier(.21,.68,.43,1.01) both; }
+.toast-out { animation: toastOut .25s ease forwards; }
+
+/* ════════════════════════════════════════════════════════════
+   DROPDOWN
+════════════════════════════════════════════════════════════ */
+.dropdown {
+  background: rgba(10,10,10,.97);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(180,180,180,.22);
+  box-shadow: 0 20px 50px rgba(0,0,0,.6);
+}
+.d-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; border-radius: 9px;
+  font-size: .85rem; font-weight: 600;
+  cursor: pointer; width: 100%; text-align: left;
+  border: none; background: none; color: #aaaaaa;
+  transition: background .15s ease;
+}
+.d-item:hover { background: rgba(200,200,200,.06); }
+.d-item.danger { color: #999999; }
+.d-item.danger:hover { background: rgba(150,150,150,.1); }
+
+/* ════════════════════════════════════════════════════════════
+   ACCESSIBILITY
+════════════════════════════════════════════════════════════ */
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid rgba(180,180,180,.7);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .orb { animation: none !important; }
+}
+
+
+@keyframes fall {
+  0% { transform: translateY(-10vh) scale(0); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(110vh) scale(1); opacity: 0; }
+}
+
+@keyframes fall {
+  0% { transform: translateY(-20px); opacity: 0.3; }
+  10% { opacity: 0.7; }
+  50% { opacity: 0.6; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ BACKGROUND ORBS ══════════════════════════════════════════ -->
+<div class="orb-field">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ════ HEADER (sticky, glass) ═══════════════════════════════════ -->
+<header class="glass fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-3" style="background:rgba(10,10,10,.78)">
+  <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="hidden sm:inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border border-gray-500/30 bg-gray-950/50 text-gray-300 font-bold shrink-0">
+        <span class="pulse-dot"></span>
+        XDS GaG-2 Stealer Generator
+      </span>
+      <h1 class="text-xl md:text-2xl font-black grad-text truncate" style="filter:drop-shadow(0 0 12px rgba(180,180,180,.4))">XDS GaG-2 Stealer Generator</h1>
+    </div>
+
+      <div id="auth-root" class="shrink-0 flex items-center gap-2">
+      <a href="https://discord.gg/hHXBubJdZD" target="_blank" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-gray-300 border border-gray-500/30 bg-gray-950/40 hover:bg-gray-900/50 hover:border-gray-400/50 transition-all">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.084.114 18.109.132 18.124a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Discord Server
+      </a>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ════ MAIN ═══════════════════════════════════════════════════════ -->
+<main class="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-24 pb-20 space-y-9">
+
+  <!-- Mobile badge -->
+  <div class="sm:hidden flex justify-center">
+    <span class="inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border border-gray-500/30 bg-gray-950/50 text-gray-300 font-bold">
+      <span class="pulse-dot"></span>
+      XDS GaG-2 Stealer Generator
+    </span>
+  </div>
+
+  <!-- USER GUIDE REMOVED -->
+
+  <!-- ── CONFIG FORM ─────────────────────────────────────────────── -->
+  
+  <!-- DISCORD INVITE BANNER -->
+  <div class="glass-card rounded-2xl p-4 text-center anim-fadeup mb-6" style="animation-delay:.12s">
+    <div class="flex items-center justify-center gap-3 flex-wrap">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#aaaaaa"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.084.114 18.109.132 18.124a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      <span class="text-sm font-bold text-gray-300">Join our Discord for updates, support & community</span>
+      <a href="https://discord.gg/hHXBubJdZD" target="_blank" class="btn-primary flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold no-underline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.084.114 18.109.132 18.124a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Join Server
+      </a>
+    </div>
+  </div>
+<section class="glass-card rounded-2xl p-6 anim-fadeup" style="animation-delay:.1s">
+    <div class="eyebrow mb-5">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+      Script Configuration
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+      <div>
+        <label class="block text-xs font-bold text-gray-300 uppercase tracking-widest mb-2">Receiver</label>
+        <input id="cfg-receiver" type="text" placeholder="Username Of The Account Who Receive The Items" class="glass-input w-full px-4 py-3 rounded-xl text-sm" oninput="updatePreview()">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-300 uppercase tracking-widest mb-2">Discord Webhook</label>
+        <input id="cfg-webhook" type="url" placeholder="https://discord.com/api/webhooks/…" class="glass-input w-full px-4 py-3 rounded-xl text-sm" oninput="updatePreview()">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-300 uppercase tracking-widest mb-2">Visual</label>
+        <input id="cfg-visual" type="text" placeholder="Another Loadstring Script That Runs With The Stealer" class="glass-input w-full px-4 py-3 rounded-xl text-sm" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex items-center justify-between p-4 rounded-xl" style="background:rgba(0,0,0,.22);border:1px solid rgba(180,180,180,.12)">
+        <div>
+          <p class="text-sm font-bold text-white">Gift Mode</p>
+
+        </div>
+        <div class="tgl-wrap" id="tgl-gift">
+          <span class="tgl-opt on" data-v="all"    onclick="setToggle('gift','all')">All</span>
+          <span class="tgl-opt"    data-v="custom" onclick="setToggle('gift','custom')">Custom</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-4 rounded-xl" style="background:rgba(0,0,0,.22);border:1px solid rgba(180,180,180,.12)">
+        <div>
+          <p class="text-sm font-bold text-white">Ping Mode</p>
+
+        </div>
+        <div class="tgl-wrap" id="tgl-ping">
+          <span class="tgl-opt on" data-v="none"   onclick="setToggle('ping','none')">None</span>
+          <span class="tgl-opt"    data-v="custom" onclick="setToggle('ping','custom')">Custom</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ITEMS ───────────────────────────────────────────────────── -->
+  <section class="anim-fadeup" style="animation-delay:.16s">
+    <div class="glass-card rounded-2xl overflow-hidden">
+
+      <div class="flex items-center border-b border-gray-900/30 overflow-x-auto">
+        <button class="tab-btn on" data-tab="pets"   onclick="switchTab('pets')">🐾 Pets</button>
+        <button class="tab-btn"    data-tab="seeds"  onclick="switchTab('seeds')">🌱 Seeds</button>
+        <button class="tab-btn"    data-tab="gears"  onclick="switchTab('gears')">⚙️ Gears</button>
+
+        <div class="ml-auto pr-4 flex items-center gap-1.5" id="sel-badges" style="display:none"></div>
+      </div>
+
+      <div class="p-4">
+        <div id="items-loading" class="flex flex-col items-center justify-center py-16 gap-3">
+          <svg class="spin w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity=".2"/>
+            <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          <p class="text-sm text-gray-300 font-medium">Loading items…</p>
+        </div>
+
+        <div id="items-grid-wrap" style="display:none">
+          <div id="items-grid" class="items-grid"></div>
+        </div>
+
+        <div id="items-empty" class="flex-col items-center justify-center py-16 gap-3 text-slate-500" style="display:none">
+          <svg class="w-10 h-10 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+          </svg>
+          <p class="text-sm">No items available right now.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONFIG PREVIEW ──────────────────────────────────────────── -->
+  <section class="glass-card rounded-2xl p-6 anim-fadeup" style="animation-delay:.2s">
+    <div class="eyebrow mb-5">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+      Script Configuration
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-1">Receiver</p>
+        <p id="pv-receiver" class="text-sm font-semibold text-white truncate">—</p>
+        <p id="pv-receiver-desc" class="text-xs text-slate-500 italic mt-1">Roblox Account that receive the stolen items.</p>
+      </div>
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-1">Webhook</p>
+        <p id="pv-webhook" class="text-sm font-semibold text-white truncate">—</p>
+        <p id="pv-webhook-desc" class="text-xs text-slate-500 italic mt-1">Where logs are sent when script gets executed.</p>
+      </div>
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-1">Visual</p>
+        <p id="pv-visual" class="text-sm font-semibold text-white truncate"></p>
+        <p id="pv-visual-desc" class="text-xs text-slate-500 italic mt-1">Extra Loadstring Script That Runs With The Main Script</p>
+      </div>
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-1">Gift Mode</p>
+        <p id="pv-gift" class="text-sm font-semibold text-white truncate">All items</p>
+        <p id="pv-gift-desc" class="text-xs text-slate-500 italic mt-1">All Items Will Be Sent To The Receiver Account</p>
+      </div>
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-1">Ping Mode</p>
+        <p id="pv-ping" class="text-sm font-semibold text-white truncate">Disabled</p>
+        <p id="pv-ping-desc" class="text-xs text-slate-500 italic mt-1">Which items trigger a ping.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── GENERATE ────────────────────────────────────────────────── -->
+  <section class="glass-card rounded-2xl p-6 anim-fadeup" style="animation-delay:.26s">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+      <div class="eyebrow mb-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Generate Script
+      </div>
+      <button id="btn-generate" onclick="generateScript()" class="btn-primary flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        Generate Script
+      </button>
+    </div>
+
+
+    <!-- Spinner -->
+    <div id="gen-spinner" class="items-center gap-3 py-8 px-2" style="display:none">
+      <svg class="spin w-5 h-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-opacity=".2"/>
+        <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+      </svg>
+      <span class="text-sm text-gray-300 font-medium">Generating your script…</span>
+    </div>
+
+    <!-- Result -->
+    <div id="gen-result" style="display:none">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2 text-sm font-semibold text-emerald-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Script generated successfully
+        </div>
+        <button id="btn-copy" onclick="copyScript()" class="btn-ghost flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold shrink-0">
+          <svg id="copy-ico" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <span id="copy-lbl">Copy script</span>
+        </button>
+      </div>
+      <pre id="script-out" class="code-block"></pre>
+    </div>
+  </section>
+
+</main>
+
+<!-- ════ FOOTER ════════════════════════════════════════════════════ -->
+<footer class="relative z-10 mt-4 py-8 px-6" style="border-top:1px solid rgba(180,180,180,.1)">
+  <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5">
+    <div class="flex items-center gap-2.5">
+      <svg class="w-6 h-6" style="color:#aaaaaa" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4.13l5 2.22V11c0 3.47-2.21 6.73-5 7.93-2.79-1.2-5-4.46-5-7.93V7.35l5-2.22z"/>
+      </svg>
+      <span class="text-sm font-bold text-slate-300">XDS GaG-2 Stealer Generator</span>
+    </div>
+    <div class="flex items-center gap-5 text-sm">
+      <a href="https://discord.gg/hHXBubJdZD" target="_blank" rel="noopener" class="flex items-center gap-2 text-slate-400 hover:text-gray-300 transition-colors font-medium">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.084.114 18.109.132 18.124a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.030z"/>
+        </svg>
+        Discord Server
+      </a>
+      <span class="w-px h-4 bg-slate-700 block"></span>
+      <span class="text-slate-500">Contact support on Discord</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ════ TOASTS ════════════════════════════════════════════════════ -->
+<div id="toast-root" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════════ -->
+<script>
+
+// Particle effect - falling violet dots
+document.addEventListener('DOMContentLoaded', function(){
+  var colors = ['rgba(180,180,180,.4)', 'rgba(180,180,180,.3)', 'rgba(160,160,160,.25)', 'rgba(200,200,200,.35)'];
+  for (var i = 0; i < 15; i++) {
+    var p = document.createElement('div');
+    var dur = Math.random()*6+4;
+    var delay = Math.random()*dur;
+    var size = Math.random()*3+2;
+    p.style.cssText = 'position:fixed;border-radius:50%;pointer-events:none;z-index:2;top:-10px;left:' + (Math.random()*100) + '%;width:' + size + 'px;height:' + size + 'px;background:' + colors[Math.floor(Math.random()*colors.length)] + ';animation:fall ' + dur + 's linear -' + delay + 's infinite';
+    document.body.appendChild(p);
+  }
+});
+
+/* ════════════════════════════════════════════════════════════
+   ALL REQUESTS GO THROUGH SERVER-SIDE PROXY — NO HARDCODED URLS
+════════════════════════════════════════════════════════════ */
+const API_BASE = '/api/proxy';
+
+/* ════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════ */
+const S = {
+  token    : 'xds-token',
+  user     : { username: 'User' },
+  items    : { pets:[], seeds:[], gears:[] },
+  registry : new Map(),   // id -> { name, category, rarity, price }
+  tab      : 'pets',
+  giftMode : 'all',       // 'all' | 'custom'
+  pingMode : 'none',      // 'none' | 'custom'
+  gifts    : new Set(),   // ids
+  pings    : new Set(),   // ids
+  script   : null,
+  busy     : false,
+};
+
+/* ════════════════════════════════════════════════════════════
+   USER GUIDE DATA
+════════════════════════════════════════════════════════════ */
+const HELP_DATA = [];
+
+/* ════════════════════════════════════════════════════════════
+   RARITY SYSTEM
+════════════════════════════════════════════════════════════ */
+const RARITY = {
+  super    : { label:'Super',     cls:'rar-super' },
+  mythic   : { label:'Mythic',    cls:'rar-mythic' },
+  legendary: { label:'Legendary', cls:'rar-legendary' },
+  epic     : { label:'Epic',      cls:'rar-epic' },
+  rare     : { label:'Rare',      cls:'rar-rare' },
+  uncommon : { label:'Uncommon',  cls:'rar-uncommon' },
+  common   : { label:'Common',    cls:'rar-common' },
+};
+const getRarity = (r) => { var key = (r||'').toLowerCase(); return RARITY[key] || { label: r||'Unknown', cls:'r-common', em:'' }; };
+
+const CAT_EMOJIS = {
+  pets  : ['🐉','🦅','🦁','🦊','🐻','🐺','🐰','🐱'],
+  seeds : ['🥕','🍓','🫐','🍅','🎃','🐲','🌙','🌸'],
+  gears : ['🪣','🔧','💦','⚡','🛠️','✨','🌟','🔱'],
+};
+const getEmoji = (cat, i) => { const a = CAT_EMOJIS[cat]||CAT_EMOJIS.pets; return a[i%a.length]; };
+
+/* ════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════ */
+async function init() {
+  
+  await loadItems();
+  await // no auth
+  syncGenBtn();
+  updatePreview();
+}
+
+/* ════════════════════════════════════════════════════════════
+   HELP CARDS
+════════════════════════════════════════════════════════════ */
+function renderHelp() {
+  
+}
+
+/* ════════════════════════════════════════════════════════════
+   AUTH / SESSION
+════════════════════════════════════════════════════════════ */
+
+
+
+
+
+
+/* ─ Discord OAuth popup ─────────────────────────────────────
+   Opens Discord's authorize screen, then listens for a
+   postMessage from your REDIRECT callback page carrying the
+   issued token (and optionally the user object).            */
+
+
+
+
+
+
+
+
+/* ════════════════════════════════════════════════════════════
+   TOGGLES
+════════════════════════════════════════════════════════════ */
+function setToggle(type, val) {
+  document.querySelectorAll(`#tgl-${type} .tgl-opt`).forEach(o => {
+    o.classList.toggle('on', o.dataset.v === val);
+  });
+  if (type === 'gift') S.giftMode = val;
+  if (type === 'ping') S.pingMode = val;
+  updatePreview();
+}
+
+/* ════════════════════════════════════════════════════════════
+   ITEMS
+════════════════════════════════════════════════════════════ */
+function sanitizeName(name) {
+  return String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+}
+// Category-namespaced sanitized name keeps ids unique across tabs
+// while still being a direct, readable derivation of the item name.
+function makeId(category, name) {
+  return `${category}__${sanitizeName(name)}`;
+}
+
+async function loadItems() {
+  try {
+    const r = await fetch(`${API_BASE}/items`);
+    if (!r.ok) throw new Error('api');
+    const data = await r.json();
+
+    if (Array.isArray(data)) {
+      S.items = { pets:[], seeds:[], gears:[] };
+      data.forEach(item => {
+        const cat = (item.category||item.type||'pets').toLowerCase();
+        (S.items[cat] || S.items.pets).push(item);
+      });
+    } else if (data && typeof data === 'object') {
+      S.items = { pets:[], seeds:[], gears:[], ...data };
+    }
+  } catch (e) {
+    var grid = document.getElementById('items-grid');
+    var load = document.getElementById('items-loading');
+    if (load) load.style.display = 'none';
+    if (grid) grid.innerHTML = '<p class="text-center text-red-400 py-8 text-sm">Failed To Load Items. Retrying...</p>';
+    setTimeout(loadItems, 5000);
+    return;
+  }
+
+  // Build registry + ids for every item
+  S.registry.clear();
+  Object.entries(S.items).forEach(([cat, list]) => {
+    list.forEach(item => {
+      item.id = item.id || makeId(cat, item.name);
+      S.registry.set(item.id, { name:item.name, category:cat, rarity:item.rarity, price:item.price });
+    });
+  });
+
+  renderItems();
+}
+
+function seedMockData() {
+  S.items = {
+    pets: [
+      { name:'Disco Bee',  rarity:'super',     price:950000000, notice:'LIMITED' },
+      { name:'Raccoon',    rarity:'mythic',    price:48000000 },
+      { name:'Red Fox',    rarity:'legendary', price:5200000,   notice:'NEW' },
+      { name:'Owl',        rarity:'epic',      price:1450000 },
+      { name:'Bear',       rarity:'rare',      price:380000 },
+      { name:'Dog',        rarity:'uncommon',  price:42000 },
+      { name:'Cat',        rarity:'common',    price:9000 },
+    ],
+    seeds: [
+      { name:'Moonflower',    rarity:'super',     price:980000, notice:'NEW' },
+      { name:'Dragon Fruit',  rarity:'mythic',    price:120000 },
+      { name:'Pumpkin',       rarity:'legendary', price:18000 },
+      { name:'Tomato',        rarity:'epic',      price:2500,  notice:'HOT' },
+      { name:'Blueberry',     rarity:'rare',      price:400 },
+      { name:'Strawberry',    rarity:'uncommon',  price:50 },
+      { name:'Carrot',        rarity:'common',    price:10 },
+    ],
+    gears: [
+      { name:'Star Caller',       rarity:'super',     price:25000000, notice:'LIMITED' },
+      { name:'Godly Sprinkler',   rarity:'mythic',    price:3200000 },
+      { name:'Master Sprinkler',  rarity:'legendary', price:450000 },
+      { name:'Lightning Rod',     rarity:'epic',      price:90000,  notice:'HOT' },
+      { name:'Sprinkler',         rarity:'rare',      price:15000 },
+      { name:'Trowel',            rarity:'uncommon',  price:2000 },
+      { name:'Watering Can',      rarity:'common',    price:500 },
+    ],
+  };
+}
+
+function switchTab(tab) {
+  S.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  renderItems();
+}
+
+function categoryHasSelection(cat) {
+  for (const id of S.gifts) if (S.registry.get(id)?.category === cat) return true;
+  for (const id of S.pings) if (S.registry.get(id)?.category === cat) return true;
+  return false;
+}
+function categoryHasGift(cat) {
+  for (const id of S.gifts) if (S.registry.get(id)?.category === cat) return true;
+  return false;
+}
+function categoryHasPing(cat) {
+  for (const id of S.pings) if (S.registry.get(id)?.category === cat) return true;
+  return false;
+}
+
+function renderItems() {
+  const items   = S.items[S.tab] || [];
+  const loading = document.getElementById('items-loading');
+  const wrap    = document.getElementById('items-grid-wrap');
+  const empty   = document.getElementById('items-empty');
+  const grid    = document.getElementById('items-grid');
+
+  loading.style.display = 'none';
+
+  if (!items.length) {
+    wrap.style.display  = 'none';
+    empty.style.display = 'flex';
+    return;
+  }
+
+  empty.style.display = 'none';
+  wrap.style.display  = 'block';
+
+  grid.innerHTML = items.map((item, i) => {
+    const rc    = getRarity(item.rarity);
+    const emoji = getEmoji(S.tab, i);
+    const gOn   = S.gifts.has(item.id);
+    const pOn   = S.pings.has(item.id);
+    const rawPrice = (Number(item.sell_per_kg) > 0 ? item.sell_per_kg : (Number(item.price) > 0 ? item.price : (item.price || item.sell_per_kg || 0)));
+    const isNum = !isNaN(parseFloat(rawPrice)) && isFinite(rawPrice);
+    const price = isNum ? Number(rawPrice).toLocaleString('en-US') : rawPrice;
+    const priceSuffix = isNum ? ' <span class=\"text-slate-500 font-normal\">Sheckels</span>' : '';
+
+    return `
+      <div class="item-card anim-popin" style="animation-delay:${Math.min(i*.03,.35)}s">
+        <div class="item-thumb">
+          ${item.image_url
+            ? `<img src="${item.image_url}" alt="${item.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<span style=font-size:2rem>${emoji}</span>'">`
+            : `<span style="font-size:2rem">${emoji}</span>`}
+        </div>
+        <div class="flex items-center justify-between gap-1.5">
+          <p class="text-xs font-bold text-white truncate mt-0.5" title="${item.name}">${item.name}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="rarity-pill ${rc.cls}" style="${item.rarity_color ? 'color:'+item.rarity_color+';border-color:'+item.rarity_color+'40;background:'+item.rarity_color+'15' : ''}"><span class="r-dot" style="${item.rarity_color ? 'background:'+item.rarity_color : ''}"></span>${rc.label}</span>
+          ${item.notice ? `<span class="notice-badge shrink-0">${item.notice}</span>` : ''}
+        </div>
+        <p class="text-xs text-slate-400 font-semibold flex items-center gap-1">
+          🪙 <span class="text-slate-200">${price}</span>${priceSuffix}
+        </p>
+        <div class="flex gap-1.5 mt-auto pt-1">
+          <button id="gbtn-${item.id}" onclick="toggleGift('${item.id}')" class="iab ${gOn?'gift-on':''}">🎁 Gift</button>
+          <button id="pbtn-${item.id}" onclick="togglePing('${item.id}')" class="iab ${pOn?'ping-on':''}">🔔 Ping</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  updateSelBadges();
+}
+
+function toggleGift(id) {
+  S.gifts.has(id) ? S.gifts.delete(id) : S.gifts.add(id);
+  const b = document.getElementById(`gbtn-${id}`);
+  if (b) b.className = `iab ${S.gifts.has(id)?'gift-on':''}`;
+  updateSelBadges();
+  updatePreview();
+}
+
+function togglePing(id) {
+  S.pings.has(id) ? S.pings.delete(id) : S.pings.add(id);
+  const b = document.getElementById(`pbtn-${id}`);
+  if (b) b.className = `iab ${S.pings.has(id)?'ping-on':''}`;
+  updateSelBadges();
+  updatePreview();
+}
+
+function updateSelBadges() {
+  const el = document.getElementById('sel-badges');
+  const gs = S.gifts.size, ps = S.pings.size;
+
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.querySelector('.tab-dot')?.remove();
+    const cat = b.dataset.tab;
+    const hasGift = categoryHasGift(cat);
+    const hasPing = categoryHasPing(cat);
+    if (hasGift || hasPing) {
+      const dot = document.createElement('span');
+      dot.className = 'tab-dot';
+      if (hasGift && hasPing) {
+        dot.style.background = 'linear-gradient(90deg, #aaaaaa, #bbbbbb)';
+        dot.style.boxShadow = '0 0 6px rgba(180,180,180,.6)';
+      } else if (hasGift) {
+        dot.style.background = '#aaaaaa';
+        dot.style.boxShadow = '0 0 6px rgba(180,180,180,.6)';
+      } else {
+        dot.style.background = '#bbbbbb';
+        dot.style.boxShadow = '0 0 6px rgba(180,180,180,.6)';
+      }
+      b.appendChild(dot);
+    }
+  });
+
+  if (!gs && !ps) { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  el.innerHTML = [
+    gs ? `<span style="background:rgba(180,180,180,.15);border:1px solid rgba(180,180,180,.35);color:#aaaaaa;padding:2px 10px;border-radius:999px;font-size:.7rem;font-weight:700">\ud83c\udf81 ${gs}</span>` : '',
+    ps ? `<span style="background:rgba(180,180,180,.15);border:1px solid rgba(180,180,180,.35);color:#bbbbbb;padding:2px 10px;border-radius:999px;font-size:.7rem;font-weight:700">\ud83d\udd14 ${ps}</span>` : '',
+  ].join('');
+}
+
+/* ════════════════════════════════════════════════════════════
+   LIVE CONFIG PREVIEW
+════════════════════════════════════════════════════════════ */
+function maskWebhook(url) {
+  try { const u = new URL(url); return u.hostname + u.pathname.slice(0,16) + '…'; }
+  catch { return url.length > 30 ? url.slice(0,30)+'…' : url; }
+}
+
+function updatePreview() {
+  const receiver = document.getElementById('cfg-receiver').value.trim();
+  const webhook  = document.getElementById('cfg-webhook').value.trim();
+  const visual   = document.getElementById('cfg-visual').value.trim();
+
+  document.getElementById('pv-receiver').textContent = receiver || '—';
+  document.getElementById('pv-webhook').textContent  = webhook ? maskWebhook(webhook) : '—';
+  document.getElementById('pv-visual').textContent   = visual || '—';
+  document.getElementById('pv-gift').textContent     = S.giftMode === 'all'  ? 'All items'  : (S.gifts.size ? `Custom · ${S.gifts.size} selected` : 'Custom · 0 selected');
+  document.getElementById('pv-ping').textContent     = S.pingMode === 'none' ? 'Disabled'    : (S.pings.size ? `Custom · ${S.pings.size} selected` : 'Custom · 0 selected');
+  // Dynamic descriptions based on mode
+  var gd = document.getElementById('pv-gift-desc');
+  if (gd) gd.textContent = S.giftMode === 'all' ? 'All Items Will Be Sent To The Receiver Account' : 'Only Selected Items Will Be Sent To The Receiver';
+  var pd = document.getElementById('pv-ping-desc');
+  if (pd) pd.textContent = S.pingMode === 'none' ? 'No Ping Will Be Sent' : 'Ping Sent If Selected Items Are Detected';
+}
+
+/* ════════════════════════════════════════════════════════════
+   GENERATE
+════════════════════════════════════════════════════════════ */
+function syncGenBtn() {
+  document.getElementById('btn-generate').disabled = !S.token;
+}
+
+function groupSelections(set) {
+  const out = {};
+  set.forEach(id => {
+    const meta = S.registry.get(id);
+    if (!meta) return;
+    (out[meta.category] ||= []).push(meta.name);
+  });
+  return out;
+}
+
+async function generateScript() {
+  if (S.busy) return;
+
+  const receiver = document.getElementById('cfg-receiver').value.trim();
+  const webhook  = document.getElementById('cfg-webhook').value.trim();
+  const visual   = document.getElementById('cfg-visual').value.trim();
+
+  if (!receiver) { toast('error','Receiver username is required'); return; }
+
+  // NOTE: UI label is "Receiver" but the API expects it under "username".
+  const payload = { username: receiver };
+  if (webhook) payload.webhook = webhook;
+  if (visual)  payload.visual  = visual;
+  if (S.giftMode === 'custom') payload.selected_items = groupSelections(S.gifts);
+  if (S.pingMode === 'custom') payload.ping_items      = groupSelections(S.pings);
+
+  S.busy = true;
+  document.getElementById('gen-spinner').style.display = 'flex';
+  document.getElementById('gen-result').style.display  = 'none';
+  document.getElementById('btn-generate').disabled     = true;
+
+  try {
+    const r = await fetch(`${API_BASE}/generate`, {
+      method : 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body   : JSON.stringify(payload),
+    });
+    
+    if (!r.ok) {
+      const err = await r.json().catch(()=>({}));
+      throw new Error(err.message || err.error || 'API error');
+    }
+    const data = await r.json();
+    const code = data.loadstring || data.url || JSON.stringify(data,null,2);
+    showResult(code);
+    toast('success','Script generated successfully');
+  } catch {
+    document.getElementById('gen-result').style.display = 'none';
+    toast('error','Failed Generating Your Script');
+  } finally {
+    S.busy = false;
+    document.getElementById('gen-spinner').style.display = 'none';
+    
+  }
+}
+
+function showResult(code) {
+  S.script = code;
+  document.getElementById('script-out').textContent = code;
+  document.getElementById('gen-result').style.display = 'block';
+  setTimeout(() => document.getElementById('gen-result').scrollIntoView({ behavior:'smooth', block:'nearest' }), 80);
+}
+
+/* ─ Fallback buildScript removed — API errors show "Failed Generating" toast ─ */
+
+/* ════════════════════════════════════════════════════════════
+   COPY
+════════════════════════════════════════════════════════════ */
+async function copyScript() {
+  if (!S.script) return;
+  try {
+    await navigator.clipboard.writeText(S.script);
+    const ico = document.getElementById('copy-ico');
+    const lbl = document.getElementById('copy-lbl');
+    const btn = document.getElementById('btn-copy');
+    ico.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>`;
+    lbl.textContent = 'Copied!';
+    btn.style.color = '#999999';
+    btn.style.borderColor = 'rgba(74,222,128,.4)';
+    toast('success','Script copied to clipboard');
+    setTimeout(() => {
+      ico.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>`;
+      lbl.textContent = 'Copy script';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 2600);
+  } catch {
+    toast('error','Could not copy automatically — please select the text manually');
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOASTS
+════════════════════════════════════════════════════════════ */
+const TOAST_CLS = {
+  success : 'border-emerald-500/30 text-emerald-300 bg-emerald-950/50',
+  error   : 'border-red-500/30 text-red-300 bg-red-950/40',
+  info    : 'border-gray-500/30 text-gray-200 bg-gray-950/50',
+  warning : 'border-amber-500/30 text-amber-300 bg-amber-950/40',
+};
+
+function toast(type, msg) {
+  const root = document.getElementById('toast-root');
+  const el   = document.createElement('div');
+  el.className = `toast-in pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl text-sm font-semibold shadow-2xl max-w-xs ${TOAST_CLS[type]||TOAST_CLS.info}`;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => {
+    el.classList.replace('toast-in','toast-out');
+    setTimeout(() => el.remove(), 300);
+  }, 3400);
+}
+
+/* ════════════════════════════════════════════════════════════
+   BOOT
+════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
